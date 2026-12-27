@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MKV MP4 변환기</title>
-<meta name="claude:search" content="휴대폰 브라우저에서 MKV 파일을 MP4로 바꾸는 도구. 영상과 자막 파일(SRT, SMI, ASS, VTT)을 함께 고르면 이름으로 짝을 맞추고, 저장할 이름과 소리를 정한 뒤 화질 손실 없이 MP4로 차례로 옮겨 담아 저장한다. 흰색, 에메랄드, 분홍 블록으로 된 화면. MKV to MP4 batch converter, remuxer, video converter.">
+<meta name="claude:search" content="휴대폰 브라우저에서 MKV 파일을 MP4로 바꾸는 도구. 영상과 자막 파일(SRT, SMI, ASS, VTT)을 함께 고르면 이름으로 짝을 맞추고, 저장할 이름과 소리를 정한 뒤 화질 손실 없이 MP4로 차례로 옮겨 담아 저장한다. 자막을 화면에 새길 수도 있다(하드섭). 흰색, 에메랄드, 분홍 블록으로 된 화면. MKV to MP4 batch converter, remuxer, video converter.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Schibsted+Grotesk:wght@400;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#eefaf4);--soft:light-dark(#55605a,#a3b8ae);--line:light-dark(#d5dcd8,#1f3b2f);--em:light-dark(#00a86b,#007a4e);--onem:light-dark(#04140d,#fff);--pink:light-dark(#ffd6e0,#3d1824);--bad:light-dark(#b3123f,#ff9db6)}
@@ -55,6 +55,7 @@ input[type=text]{font:inherit;font-weight:700;width:100%;min-height:48px;padding
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two button{min-height:48px;padding:8px}
 video{width:100%;max-height:60vh;background:#000;border-radius:4px;display:block}
 #all{display:grid;gap:10px;padding:16px 0 18px;border-top:2px solid var(--ink)}#all .row{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:10px}#all .row input{border:2px solid var(--line);border-radius:6px}#all .row button{min-height:52px;padding:8px}
+#burnBox{border-top:2px solid var(--ink);padding:6px 0 14px}#burnBox .opt{border:0}#burnSet{display:grid;gap:12px}#sample{width:100%;height:auto;display:block;border-radius:4px}
 #lone{padding:16px 0;border-top:2px solid var(--ink)}.pair{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}#loneList{margin-top:10px}select{font:inherit;width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .sub{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center;background:var(--pink);border-radius:6px;padding:4px 4px 4px 12px;font-size:15px}.sub+.sub{margin-top:6px}.sub button{min-height:44px;padding:0;background:none;color:var(--ink)}
 #acts{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:grid;gap:10px;border-top:1px solid var(--line);z-index:1}
@@ -64,6 +65,9 @@ video{width:100%;max-height:60vh;background:#000;border-radius:4px;display:block
 <div id="full" hidden>
 <div id="all" hidden><label class="fld" for="base">이름 한꺼번에 바꾸기</label><div class="row"><input id="base" type="text" autocomplete="off" placeholder="예: 여행 영상"><button class="line" id="apply">적용</button></div><p class="soft">목록 순서대로 뒤에 번호가 붙어요.</p></div>
 <div id="lone" hidden><p class="fld">짝을 못 찾은 자막</p><p class="soft">어느 영상에 넣을지 골라 주세요.</p><div id="loneList"></div></div>
+<div id="burnBox" hidden><label class="opt"><input type="checkbox" id="burn"><span>자막을 화면에 새기기<small>텔레그램처럼 자막을 못 읽는 앱에서도 항상 보여요. 영상을 다시 만들어서 오래 걸리고, 새긴 자막은 끌 수 없어요.</small></span></label>
+<div id="burnSet" hidden><canvas id="sample" width="720" height="200" role="img" aria-label="자막 크기 미리보기"></canvas><div class="two"><label class="fld">글자 크기<select id="burnSize"><option value=".042">작게</option><option value=".054" selected>보통</option><option value=".068">크게</option></select></label><label class="fld">용량<select id="burnRate"><option value="1" selected>원본과 비슷하게</option><option value=".55">절반쯤으로 줄이기</option></select></label></div></div>
+<p class="soft" id="burnNo" hidden>이 브라우저에서는 자막을 새길 수 없어요. 최신 크롬에서 열어 주세요.</p></div>
 <div id="list"></div>
 <div id="acts"><p id="state" class="soft" role="status"></p><button class="go" id="go">MP4로 바꾸기</button><button class="line" id="stop" hidden>취소</button><button class="go" id="saveAll" hidden>모두 저장</button></div>
 </div>
@@ -71,7 +75,7 @@ video{width:100%;max-height:60vh;background:#000;border-radius:4px;display:block
 
 <style>.foot{background:var(--pink)}.foot .in{display:grid;gap:14px}.foot dl{margin:0;display:grid;gap:12px}.foot dt{font-weight:700}.foot dd{margin:0}</style>
 <footer class="band foot"><div class="in"><h2>이런 파일은 이렇게 돼요</h2><dl>
-<div><dt>영상은 다시 압축하지 않아요</dt><dd>H.264, H.265, AV1, VP9 영상을 그대로 옮겨요. 재생이 안 되던 코덱이라면 MP4로 바꿔도 안 될 수 있어요.</dd></div>
+<div><dt>영상은 다시 압축하지 않아요</dt><dd>자막을 새길 때만 다시 만들어요. H.264, H.265, AV1, VP9 영상을 그대로 옮겨요. 재생이 안 되던 코덱이라면 MP4로 바꿔도 안 될 수 있어요.</dd></div>
 <div><dt>소리는 필요할 때만 바꿔요</dt><dd>AAC, MP3, AC-3, Opus, FLAC은 그대로 옮기고, Vorbis와 PCM은 브라우저가 지원하면 변환해요. DTS와 TrueHD는 옮길 수 없어요.</dd></div>
 <div><dt>자막은 글자 자막만 들어가요</dt><dd>MKV 안의 자막과 따로 고른 SRT, SMI, ASS, VTT 파일을 넣어요. 글자만 옮겨서 색과 위치는 사라져요. 그림 자막(PGS, VobSub)은 빠져요.</dd></div>
 </dl></div></footer>
@@ -169,7 +173,7 @@ const Remux = (() => {
       if (t.codec.startsWith('A_AAC')) { if (!t.priv) t.priv = asc(t); t.codec = 'A_AAC'; }
       t.label = nameOf(t);
       t.copy = !t.locked && !(t.zlib && t.type !== 17) && (t.type === 1 ? !!V[t.codec] && (t.codec === 'V_VP9' || !!t.priv) : t.type === 2 ? !!A[t.codec] && (!!t.priv || !/OPUS|FLAC/.test(t.codec)) : /^S_(TEXT\/(UTF8|ASS|SSA|WEBVTT)|ASS|SSA)/.test(t.codec));
-      if (t.type === 2 && !t.locked && !t.zlib) t.xcode = await canXcode(t);
+      if (t.type === 2 && !t.locked && !t.zlib) t.xcode = await canXcode(t); if (t.type === 1 && t.copy) t.burn = await canBurn(t);
     }
     return info;
   }
@@ -227,6 +231,69 @@ const Remux = (() => {
       },
       async end() { try { if (decd) await decd.flush(); await encd.flush(); } catch (e) { onErr(e); } check(); this.close(); },
       close() { for (const c of [decd, encd]) try { c?.close(); } catch { } }
+    };
+  }
+
+  /* ---------- 자막 새기기 (WebCodecs): 풀고 → 자막을 그리고 → H.264로 다시 압축 ---------- */
+  const hex = x => x.toString(16).padStart(2, '0');
+  function videoCfg(t) {
+    const p = t.priv, base = { codedWidth: t.w, codedHeight: t.h };
+    if (t.codec.includes('AVC')) return { ...base, codec: 'avc1.' + hex(p[1]) + hex(p[2]) + hex(p[3]), description: p };
+    if (t.codec.includes('HEVC')) { let c = 0; const f = (p[2] * 2 ** 24 + (p[3] << 16 | p[4] << 8 | p[5])) >>> 0; for (let i = 0; i < 32; i++) if (f >>> i & 1) c += 2 ** (31 - i); const k = [...p.subarray(6, 12)]; while (k.length && !k.at(-1)) k.pop(); return { ...base, codec: `hvc1.${['', 'A', 'B', 'C'][p[1] >> 6]}${p[1] & 31}.${c.toString(16)}.${p[1] & 32 ? 'H' : 'L'}${p[12]}${k.map(x => '.' + x.toString(16)).join('')}`, description: p }; }
+    if (t.codec === 'V_AV1') return { ...base, codec: `av01.${p[1] >> 5}.${String(p[1] & 31).padStart(2, '0')}${p[2] & 128 ? 'H' : 'M'}.${p[2] & 64 ? p[2] & 32 ? '12' : '10' : '08'}` };
+    if (t.codec === 'V_VP9') return { ...base, codec: 'vp09.00.51.08' };
+    return null;
+  }
+  async function burnCfg(t, bitrate) {
+    const width = t.w & ~1, height = t.h & ~1, px = width * height, fps = t.dd > 1e6 ? Math.min(120, 1e9 / t.dd) : 30, lv = px > 2228224 ? '33' : px * fps > 63e6 ? '2a' : '28';
+    for (const codec of ['avc1.6400' + lv, 'avc1.4d00' + lv, 'avc1.42e0' + lv, 'vp09.00.41.08']) for (const hw of ['prefer-hardware', 'no-preference']) {
+      const c = { codec, width, height, bitrate, framerate: Math.round(fps * 1000) / 1000, bitrateMode: 'variable', latencyMode: 'quality', hardwareAcceleration: hw, ...(codec[0] === 'a' ? { avc: { format: 'avc' } } : {}) };
+      try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch { }
+    }
+    return null;
+  }
+  async function canBurn(t) {
+    try { if (typeof VideoEncoder === 'undefined' || typeof OffscreenCanvas === 'undefined') return false; const c = videoCfg(t); return !!c && (await VideoDecoder.isConfigSupported(c)).supported && !!await burnCfg(t, 2e6); } catch { return false; }
+  }
+  // 글자 그리기. w×h는 화면 크기, size는 높이에 대한 글자 크기 비율
+  function drawText(x, w, h, text, size) {
+    const px = Math.max(12, Math.round(h * size)), max = w * .9; x.font = `700 ${px}px "Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
+    const lines = [];
+    for (const l of text.split('\n')) {
+      let cur = ''; const cut = s => { while (x.measureText(s).width > max) { let n = s.length - 1; while (n > 1 && x.measureText(s.slice(0, n)).width > max) n--; lines.push(s.slice(0, n)); s = s.slice(n); } return s; };
+      for (const wd of l.split(' ')) { const nx = cur ? cur + ' ' + wd : wd; if (cur && x.measureText(nx).width > max) { lines.push(cur); cur = cut(wd); } else cur = cut(nx); } lines.push(cur);
+    }
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; x.lineWidth = px * .18; x.strokeStyle = 'rgba(0,0,0,.9)'; x.fillStyle = '#fff';
+    lines.forEach((l, i) => { const y = h - h * .055 - (lines.length - 1 - i) * px * 1.28; x.strokeText(l, w / 2, y); x.fillText(l, w / 2, y); });
+  }
+  const CP = { bt709: 1, bt470bg: 5, smpte170m: 6, bt2020: 9 }, CT = { bt709: 1, smpte170m: 6, 'iec61966-2-1': 13, linear: 8 }, CM = { bt709: 1, bt470bg: 5, smpte170m: 6, 'bt2020-ncl': 9 };
+  async function burner(t, cues, bitrate, size, emit) {
+    const cfg = await burnCfg(t, bitrate), { width: w, height: h } = cfg; let err = null, lastKey = -1e12, begun = false, shown = '', wide = w;
+    const onErr = e => err ||= e, cv = new OffscreenCanvas(w, h), x = cv.getContext('2d', { alpha: false }), ov = new OffscreenCanvas(1, 1), y = ov.getContext('2d');
+    if (t.dw && t.dh && !t.unit) wide = Math.round(h * t.dw / t.dh); ov.width = wide; ov.height = h;
+    const encd = new VideoEncoder({ error: onErr, output: (c, m) => {
+      const u = new Uint8Array(c.byteLength), dc = m?.decoderConfig; c.copyTo(u); let o = null;
+      if (dc) { const d = dc.description, s = dc.colorSpace; o = { priv: d ? new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0)) : null, col: s && CM[s.matrix] ? { p: CP[s.primaries] || 2, t: CT[s.transfer] || 2, m: CM[s.matrix], r: s.fullRange ? 2 : 1 } : null }; }
+      emit(u, c.timestamp * 1000, c.type === 'key', o);
+    } });
+    encd.configure(cfg);
+    const decd = new VideoDecoder({ error: onErr, output: f => {
+      try {
+        const ts = f.timestamp, du = f.duration; x.drawImage(f, 0, 0, w, h); f.close(); if (err) return;
+        const at = ts / 1000, now = cues.filter(c => c[0] <= at && at < c[0] + c[1]).map(c => c[2]).join('\n');
+        if (now !== shown) { shown = now; y.clearRect(0, 0, wide, h); if (now) drawText(y, wide, h, now, size); }
+        if (now) x.drawImage(ov, 0, 0, w, h);
+        const o = new VideoFrame(cv, { timestamp: ts, ...(du ? { duration: du } : {}) }), key = ts - lastKey >= 2e6; if (key) lastKey = ts; encd.encode(o, { keyFrame: key }); o.close();
+      } catch (e) { try { f.close(); } catch { } onErr(e); }
+    } });
+    decd.configure(videoCfg(t));
+    const check = () => { if (err) { console.error(err); throw fail('자막을 새기다가 멈췄어요. 다른 앱으로 넘어가지 말고 화면을 켠 채 다시 해 보세요.'); } };
+    const room = () => new Promise(r => { const z = setTimeout(done, 200); function done() { clearTimeout(z); decd.removeEventListener('dequeue', done); encd.removeEventListener('dequeue', done); r(); } decd.addEventListener('dequeue', done); encd.addEventListener('dequeue', done); });
+    return {
+      codec: cfg.codec[0] === 'a' ? 'V_MPEG4/ISO/AVC' : 'V_VP9', w, h,
+      async put(u, ns, key) { check(); if (!begun && !key) return; begun = true; decd.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: Math.round(ns / 1000), data: u })); while (!err && (decd.decodeQueueSize > 6 || encd.encodeQueueSize > 6)) await room(); },
+      async end() { try { await decd.flush(); await encd.flush(); } catch (e) { onErr(e); } check(); this.close(); },
+      close() { for (const c of [decd, encd]) try { c.close(); } catch { } }
     };
   }
 
@@ -294,7 +361,7 @@ const Remux = (() => {
   const textEntry = () => box('tx3g', B(0, 0, 0, 0, 0, 0, 0, 1), u32(0), B(1, 255, 0, 0, 0, 0), new Uint8Array(8), u16(0, 0, 1), B(0, 18, 255, 255, 255, 255), box('ftab', u16(1, 1), B(5), enc.encode('Serif')));
 
   /* ---------- 변환 ---------- */
-  // opt: {audio: 트랙 id | null, aac: 소리를 변환할지, subs: 안에 든 자막 넣기, ext: 따로 있는 자막 [{lang, cues: [[시작ms, 길이ms, 글]]}]}
+  // opt: {audio: 트랙 id | null, aac: 소리를 변환할지, subs: 안에 든 자막 넣기, ext: 따로 있는 자막 [{lang, cues: [[시작ms, 길이ms, 글]]}], burn: 자막을 화면에 새길 때 {size, rate}}
   async function convert(info, opt, onP = () => { }, stop = { on: false }) {
     const parts = []; let buf = new Uint8Array(4 << 20), used = 0, off = 0;
     const spill = () => { if (used) { parts.push(new Blob([buf.subarray(0, used)])); used = 0; } };
@@ -309,6 +376,14 @@ const Remux = (() => {
     if (a) { const o = mk(a, 'a'); if (opt.aac || !a.copy) { xc = await transcoder(a, (u, d) => { if (d) o.tr.priv = d; add(o, u, NaN, true, samples(o.tr.codec, u)); }); Object.assign(o.tr, { codec: xc.codec, rate: xc.rate, ch: xc.ch, delay: 0, priv: null }); } else if (a.codec === 'A_OPUS') o.tr.rate = 48000; }
     (opt.ext || []).forEach((x, i) => { mk({ id: 'x' + i, codec: 'S_TEXT/UTF8', lang: x.lang, def: true, ext: true }, 's').cues = x.cues.map(c => [...c]); });
     if (opt.subs) for (const t of info.tracks) if (t.type === 17 && t.copy) mk(t, 's').cues = [];
+    // 새길 자막 하나를 고른다. 새기면 나머지 자막 트랙은 겹쳐 보이지 않게 뺀다
+    let vb = null; const caps = [...outs.values()].filter(o => o.kind === 's');
+    if (opt.burn && v && caps.length) {
+      const pick = caps.find(o => o.tr.ext) || caps.find(o => o.tr.lang === 'kor') || caps.find(o => o.tr.def) || caps[0]; for (const o of caps) { o.burn = true; if (o !== pick) outs.delete(o.tr.id); }
+      const o = outs.get(v.id), src = info.dur ? info.file.size * 8 / info.dur - 192e3 : v.w * v.h * 3, rate = Math.round(Math.min(2e7, Math.max(5e5, src * opt.burn.rate * (v.codec.includes('AVC') ? 1 : 1.5))));
+      vb = await burner(v, pick.cues, rate, opt.burn.size, (u, ns, key, d) => { if (d) { if (d.priv) o.tr.priv = d.priv; o.tr.col = d.col; } if (o.pend.length && (ns - o.pt > 5e8 || o.pb > 1 << 20)) flush(o); if (!o.pend.length) o.pt = ns; add(o, u, ns, key, 0); });
+      Object.assign(o.tr, { codec: vb.codec, w: vb.w, h: vb.h, priv: null, col: null });
+    }
     if (!v && !a) throw fail('옮길 수 있는 영상이나 소리가 없어요.');
 
     async function block(b, dur, refd, simple) {
@@ -331,6 +406,7 @@ const Remux = (() => {
         const at = k ? NaN : ns;
         if (o.kind === 's') { if (t.zlib) u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); let s = dec.decode(u); if (/ASS|SSA/.test(t.codec)) s = s.split(',').slice(8).join(',').replace(/\{[^}]*\}/g, '').replace(/\\N/gi, '\n').replace(/\\h/g, ' '); s = s.replace(/<[^>]*>/g, '').replace(/\r/g, '').trim(); if (s) o.cues.push([ns / 1e6, dur ? dur * info.scale / 1e6 : 3000, s]); }
         else if (o.kind === 'a' && xc) { o.start ??= ns - t.delay; await xc.put(u, Math.round((k ? (last += samples(t.codec, u) / xc.rate * 1e9 || 0) : (last = ns)) / 1e3)); }
+        else if (o.kind === 'v' && vb) await vb.put(u, ns, key);
         else {
           if (o.pend.length && (ns - o.pt > 5e8 || o.pb > 1 << 20)) flush(o);
           if (!o.pend.length) o.pt = ns;
@@ -349,8 +425,9 @@ const Remux = (() => {
         let k = null, d = 0, r = false; for (const [i, x] of kids(b)) { if (i === 0xA1) k = x; else if (i === 0x9B) d = uint(x); else if (i === 0xFB) r = true; }
         if (k) return block(k, d, r, false);
       });
+      if (vb) await vb.end();
       if (xc) await xc.end();
-    } catch (e) { xc?.close(); throw e; }
+    } catch (e) { xc?.close(); vb?.close(); throw e; }
     for (const o of outs.values()) flush(o);
 
     const av = [...outs.values()].filter(o => o.kind !== 's' && o.sz.length);
@@ -379,8 +456,8 @@ const Remux = (() => {
       }
       list.push({ o, t, ts, d, ct, trim, wait: Math.round((o.start - T0) * MT / 1e9) });
     }
-    const W = v ? outs.get(v.id).tr.outW : 640, H = v ? v.h : 360;
-    for (const o of outs.values()) if (o.kind === 's' && o.cues.length) {
+    const W = v ? outs.get(v.id).tr.outW : 640, H = v ? outs.get(v.id).tr.h : 360;
+    for (const o of outs.values()) if (o.kind === 's' && o.cues.length && !o.burn) {
       const c = [], d = []; for (const q of o.cues.sort((x, y) => x[0] - y[0])) { const z = c.at(-1); if (z && Math.abs(z[0] - q[0]) < 1) { z[2] += '\n' + q[2]; z[1] = Math.max(z[1], q[1]); } else c.push(q); } let at = 0; o.sz = []; o.ch = [off, 0];
       const put = (s, ms) => { const u = enc.encode(s).subarray(0, 65000), b = cat([u16(u.length), u]); write(b); o.sz.push(b.length); d.push(ms); at += ms; };
       c.forEach(([s, l, x], i) => { s = Math.round(s - T0 / 1e6); if (s > at) put('', s - at); let e = s + Math.round(l); const nx = c[i + 1]; if (nx) e = Math.min(e, Math.round(nx[0] - T0 / 1e6)); if (e > at) put(x, e - at); }); put('', 1);
@@ -415,7 +492,7 @@ const Remux = (() => {
     onP(1);
     return new Blob([ftyp, m2, mh, ...parts], { type: 'video/mp4' });
   }
-  return { open, convert };
+  return { open, convert, drawText };
 })();
 </script>
 <script id="subs">
@@ -552,7 +629,14 @@ function match() {
 function join(s, it) { const old = s.it; s.it = it; for (const x of [old, it]) if (x) { redo(x); x.sync?.(); } }
 // 변환한 뒤에 설정을 바꾸면 다시 변환할 수 있게 되돌린다
 function redo(it) { if (it.st !== 'done') return; closeView(it); URL.revokeObjectURL(it.url); it.url = ''; it.out = null; it.st = 'ready'; it.saved = false; it.note.hidden = true; }
+const hasSub = it => subs.some(s => s.it === it) || !!it.opts.querySelector('input[name^=subs]')?.checked;
+const burnable = it => !!it.info?.tracks.find(t => t.type === 1)?.burn, burning = it => $('burn').checked && burnable(it) && hasSub(it);
+function sample() { const c = $('sample'), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); const g = x.createLinearGradient(0, 0, 720, 200); g.addColorStop(0, '#24483a'); g.addColorStop(1, '#7a3048'); x.fillStyle = g; x.fillRect(0, 0, 720, 200); x.translate(0, -205); Remux.drawText(x, 720, 405, '자막은 이렇게 보여요', +$('burnSize').value); }
+try { const p = JSON.parse(localStorage.getItem('burn') || '{}'); if (p.size) $('burnSize').value = p.size; if (p.rate) $('burnRate').value = p.rate; } catch { }
+for (const i of ['burn', 'burnSize', 'burnRate']) $(i).addEventListener('change', () => { try { localStorage.setItem('burn', JSON.stringify({ size: $('burnSize').value, rate: $('burnRate').value })); } catch { } for (const it of items) { if (hasSub(it) && burnable(it)) redo(it); it.sync?.(); } paint(); });
 function paintSubs() {
+  const sb = items.filter(i => i.info && i.read && hasSub(i)), can = sb.some(burnable); show('burnBox', sb.length > 0); $('burn').closest('label').hidden = !can; show('burnNo', !can); show('burnSet', can && $('burn').checked); if (can && $('burn').checked) sample();
+  $('burnBox').inert = !!stop;
   const lone = subs.filter(s => !s.it && (s.tracks || s.err)); show('lone', lone.length > 0);
   $('loneList').replaceChildren(...lone.map(s => {
     const d = el('div', 'pair'), c = el('div', 'two'), del = el('button', 'line', '목록에서 빼기'); d.append(el('span', '', s.name)); del.onclick = () => { subs.splice(subs.indexOf(s), 1); paint(); };
@@ -576,30 +660,31 @@ function setup(it) {
   const aac = row(it, 'checkbox', 'aac', '1', '소리를 AAC로 바꾸기', '카카오톡이나 다른 기기에서 소리가 안 나올 때 켜세요', false); it.opts.append(aac);
   const txt = ss.filter(t => t.copy).length, pic = ss.length - txt; let sub = null;
   if (txt) it.opts.append(sub = row(it, 'checkbox', 'subs', '1', `안에 든 자막 ${txt}개 넣기`, pic ? `그림 자막 ${pic}개는 빠져요` : '플레이어에서 켜고 끌 수 있어요', true));
-  it.read = () => { const c = it.opts.querySelector('input[type=radio]:checked')?.value, t = as.find(t => String(t.id) === c), can = !!(t && t.copy && t.xcode === 'AAC'); aac.hidden = !can; return { t, opt: { audio: t ? t.id : null, aac: can && aac.firstChild.checked, subs: !!sub?.firstChild.checked, ext: subs.filter(s => s.it === it).flatMap(s => s.tracks).sort((a, b) => (b.lang === 'kor') - (a.lang === 'kor')) } }; };
-  const sync = () => { const { t, opt } = it.read(); it.sum.textContent = (t ? `${title(t, as.indexOf(t))} (${opt.aac ? 'AAC' : t.copy ? t.label : t.xcode})` : as.length && !pick ? `소리 없음 (${as[0].label} 소리는 옮길 수 없어요)` : '소리 없음') + ((opt.subs ? txt : 0) + opt.ext.length ? `, 자막 ${(opt.subs ? txt : 0) + opt.ext.length}개` : ''); }; it.sync = sync;
+  it.read = () => { const c = it.opts.querySelector('input[type=radio]:checked')?.value, t = as.find(t => String(t.id) === c), can = !!(t && t.copy && t.xcode === 'AAC'); aac.hidden = !can; return { t, opt: { audio: t ? t.id : null, aac: can && aac.firstChild.checked, subs: !!sub?.firstChild.checked, burn: burning(it) ? { size: +$('burnSize').value, rate: +$('burnRate').value } : null, ext: subs.filter(s => s.it === it).flatMap(s => s.tracks).sort((a, b) => (b.lang === 'kor') - (a.lang === 'kor')) } }; };
+  const sync = () => { const { t, opt } = it.read(); it.sum.textContent = (t ? `${title(t, as.indexOf(t))} (${opt.aac ? 'AAC' : t.copy ? t.label : t.xcode})` : as.length && !pick ? `소리 없음 (${as[0].label} 소리는 옮길 수 없어요)` : '소리 없음') + ((opt.subs ? txt : 0) + opt.ext.length ? opt.burn ? ', 자막 새김' : `, 자막 ${(opt.subs ? txt : 0) + opt.ext.length}개` : ''); }; it.sync = sync;
   it.opts.onchange = () => { sync(); redo(it); paint(); }; sync();
   if (framed && /Android/.test(navigator.userAgent) && f.size > 2e8) { it.note.textContent = 'Claude 앱 안에서는 200MB가 넘는 파일을 저장할 수 없어요. 이 페이지를 크롬에서 열고 변환해 주세요.'; it.note.hidden = false; }
 }
 
+const now = () => `${stop.i}/${stop.n}개째 변환 중이에요.${stop.left} 끝날 때까지 이 화면을 켜 두세요.`;
 function paint() {
   const n = s => items.filter(i => i.st === s).length, run = !!stop, ready = n('ready'), done = items.filter(i => i.st === 'done'), left = done.filter(i => !i.saved).length;
   paintSubs(); show('idle', !items.length && !subs.length); show('full', items.length + subs.length > 0); show('all', items.length > 1); $('pickTxt').textContent = items.length ? '파일 더 고르기' : 'MKV와 자막 고르기';
   for (const it of items) { it.det.hidden = !it.info || it.st === 'bad' && !it.read; it.opts.inert = it.st === 'run' || it.st === 'wait'; it.bar.hidden = it.st !== 'run' && it.st !== 'wait'; it.act.hidden = it.st !== 'done'; it.save.textContent = it.saved ? '다시 저장' : '저장'; it.save.disabled = saving; }
   show('go', !run && ready > 0); $('go').textContent = ready > 1 ? `${ready}개 MP4로 바꾸기` : 'MP4로 바꾸기'; show('stop', run);
   show('saveAll', !run && done.length > 1); $('saveAll').disabled = saving; $('saveAll').textContent = left && left < done.length ? `남은 ${left}개 저장` : `${done.length}개 모두 저장`;
-  $('state').textContent = run ? `${stop.i}/${stop.n}개째 변환 중이에요. 끝날 때까지 화면을 켜 두세요.` : n('load') ? '파일을 읽고 있어요.' : !items.length ? 'MKV 영상도 골라 주세요.' : [done.length && `${done.length}개 변환 완료`, ready && `${ready}개 대기`, n('bad') && `${n('bad')}개 변환 불가`].filter(Boolean).join(', ');
+  $('state').textContent = run ? now() : n('load') ? '파일을 읽고 있어요.' : !items.length ? 'MKV 영상도 골라 주세요.' : [done.length && `${done.length}개 변환 완료`, ready && `${ready}개 대기`, n('bad') && `${n('bad')}개 변환 불가`].filter(Boolean).join(', ');
   if (!run) move(done.length && !ready ? 1 : 0);
 }
 
 $('go').addEventListener('click', async () => {
   const q = items.filter(i => i.st === 'ready'), total = q.reduce((s, i) => s + i.file.size, 0) || 1; let past = 0, lock = null; if (!q.length || stop) return;
-  const me = stop = { on: false, i: 0, n: q.length }; for (const it of q) { it.st = 'wait'; it.fill.style.width = 0; it.msg.hidden = true; it.det.open = false; } paint();
+  const me = stop = { on: false, i: 0, n: q.length, left: '' }, t0 = performance.now(); for (const it of q) { it.st = 'wait'; it.fill.style.width = 0; it.msg.hidden = true; it.det.open = false; } paint();
   try { lock = await navigator.wakeLock?.request('screen'); } catch { }
   for (const it of q) {
     me.i++; if (!it.gone && !me.on) {
       it.st = 'run'; it.stop = me.cur = { on: false }; paint();
-      try { const b = await Remux.convert(it.info, it.read().opt, p => { it.fill.style.width = p * 100 + '%'; move((past + p * it.file.size) / total); }, it.stop); if (!it.gone) { it.out = b; it.url = URL.createObjectURL(b); it.st = 'done'; it.saved = false; } }
+      try { const b = await Remux.convert(it.info, it.read().opt, p => { it.fill.style.width = p * 100 + '%'; const all = (past + p * it.file.size) / total, el = (performance.now() - t0) / 1000; move(all); if (el > 8 && all > .01) { const s = el / all - el; me.left = s > 90 ? ` 약 ${Math.ceil(s / 60)}분 남았어요.` : ' 거의 다 됐어요.'; $('state').textContent = now(); } }, it.stop); if (!it.gone) { it.out = b; it.url = URL.createObjectURL(b); it.st = 'done'; it.saved = false; } }
       catch (e) { if (e.cancel) it.st = 'ready'; else bad(it, e); if (it.st === 'bad') it.st = 'ready'; }
     }
     past += it.file.size;
