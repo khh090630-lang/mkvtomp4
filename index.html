@@ -165,7 +165,7 @@ const Remux = (() => {
     for (const t of info.tracks) {
       if (t.codec.startsWith('A_AAC')) { if (!t.priv) t.priv = asc(t); t.codec = 'A_AAC'; }
       t.label = nameOf(t);
-      t.copy = !t.locked && !(t.zlib && t.type !== 17) && (t.type === 1 ? !!V[t.codec] && (t.codec === 'V_VP9' || !!t.priv) : t.type === 2 ? !!A[t.codec] && (!!t.priv || !/OPUS|FLAC/.test(t.codec)) : /^S_TEXT\/(UTF8|ASS|SSA)/.test(t.codec));
+      t.copy = !t.locked && !(t.zlib && t.type !== 17) && (t.type === 1 ? !!V[t.codec] && (t.codec === 'V_VP9' || !!t.priv) : t.type === 2 ? !!A[t.codec] && (!!t.priv || !/OPUS|FLAC/.test(t.codec)) : /^S_(TEXT\/(UTF8|ASS|SSA|WEBVTT)|ASS|SSA)/.test(t.codec));
       if (t.type === 2 && !t.locked && !t.zlib) t.xcode = await canXcode(t);
     }
     return info;
@@ -325,7 +325,7 @@ const Remux = (() => {
         let u = fr[k]; if (!u.length) continue; const t = info.tracks.find(t => t.id === id);
         if (t.strip) u = cat([t.strip, u]);
         const at = k ? NaN : ns;
-        if (o.kind === 's') { if (t.zlib) u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); let s = dec.decode(u); if (!t.codec.includes('UTF8')) s = s.split(',').slice(8).join(',').replace(/\{[^}]*\}/g, '').replace(/\\N/gi, '\n').replace(/\\h/g, ' '); s = s.replace(/<[^>]*>/g, '').replace(/\r/g, '').trim(); if (s) o.cues.push([ns / 1e6, dur ? dur * info.scale / 1e6 : 3000, s]); }
+        if (o.kind === 's') { if (t.zlib) u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); let s = dec.decode(u); if (/ASS|SSA/.test(t.codec)) s = s.split(',').slice(8).join(',').replace(/\{[^}]*\}/g, '').replace(/\\N/gi, '\n').replace(/\\h/g, ' '); s = s.replace(/<[^>]*>/g, '').replace(/\r/g, '').trim(); if (s) o.cues.push([ns / 1e6, dur ? dur * info.scale / 1e6 : 3000, s]); }
         else if (o.kind === 'a' && xc) { o.start ??= ns - t.delay; await xc.put(u, Math.round((k ? (last += samples(t.codec, u) / xc.rate * 1e9 || 0) : (last = ns)) / 1e3)); }
         else {
           if (o.pend.length && (ns - o.pt > 5e8 || o.pb > 1 << 20)) flush(o);
@@ -384,6 +384,7 @@ const Remux = (() => {
     }
     spill();
 
+    const ms = list.filter(x => x.o.kind === 's'), main = (ms.find(x => x.t.def) || ms[0])?.o;
     const M = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000];
     const moov = base => {
       let longest = 0;
@@ -395,7 +396,7 @@ const Remux = (() => {
         const el = []; if (x.wait) el.push(x.wait, 0xffffffff, 0x10000); el.push(show, x.trim, 0x10000);
         const cof = big ? full('co64', 0, 0, cat([u32(co.length), u32(...co.flatMap(n => [Math.floor(n / 2 ** 32), n >>> 0]))])) : full('stco', 0, 0, table(co, 1));
         return box('trak',
-          full('tkhd', 0, sub ? 2 : 3, u32(0, 0, i + 1, 0, td, 0, 0), u16(sub ? 1 : 0, sub ? 2 : 0, o.kind === 'a' ? 256 : 0, 0), u32(...M), u32(o.kind === 'a' ? 0 : W * 65536, o.kind === 'a' ? 0 : H * 65536)),
+          full('tkhd', 0, sub && o !== main ? 2 : 3, u32(0, 0, i + 1, 0, td, 0, 0), u16(sub ? 1 : 0, sub ? 2 : 0, o.kind === 'a' ? 256 : 0, 0), u32(...M), u32(o.kind === 'a' ? 0 : W * 65536, o.kind === 'a' ? 0 : H * 65536)),
           x.wait || x.trim ? box('edts', full('elst', 0, 0, table(el, 3))) : B(),
           box('mdia', full('mdhd', 0, 0, u32(0, 0, ts, md), u16(L, 0)), full('hdlr', 0, 0, u32(0), enc.encode(vid ? 'vide' : sub ? 'sbtl' : 'soun'), u32(0, 0, 0), B(0)),
             box('minf', vid ? full('vmhd', 0, 1, u32(0, 0)) : sub ? full('nmhd', 0, 0) : full('smhd', 0, 0, u32(0)), box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1))),
