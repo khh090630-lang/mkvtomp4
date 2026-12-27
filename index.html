@@ -23,11 +23,14 @@ button:disabled{opacity:.5}button:focus-visible,.pick:focus-within,input:focus-v
 <body>
 <style>
 .top{background:var(--em);color:var(--onem)}
-.top .in{display:grid;gap:18px}.top svg{width:100%;height:auto;display:block}.top text{font:800 17px "Schibsted Grotesk",sans-serif}
+.top .in{display:grid;gap:18px;position:relative}#ver{position:absolute;top:-18px;right:0;font-size:13px;font-variant-numeric:tabular-nums}.top svg{width:100%;height:auto;display:block}.top text{font:800 17px "Schibsted Grotesk",sans-serif}
 .pick{position:relative}.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
 </style>
 <header class="band top"><div class="in">
+<!-- 업데이트할 때마다 아래 숫자를 1 올리고 날짜를 바꾼다 -->
+<p id="ver">v9 · 12월 27일 23:06</p>
 <h1>MKV를 MP4로</h1>
+<button class="dark" id="fresh" hidden></button>
 <p>화질은 그대로 두고 담는 형식만 바꿔요. 영상은 이 기기 밖으로 나가지 않아요.</p>
 <svg viewBox="0 0 360 132" role="img" aria-label="MKV 상자에서 MP4 상자로 영상, 소리, 자막이 옮겨지는 그림">
 <g fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="26" width="150" height="104" rx="5"/><rect x="208" y="26" width="150" height="104" rx="5" stroke-dasharray="7 6" id="dst"/><path d="M168 78h22m-8-8 8 8-8 8"/></g>
@@ -793,6 +796,13 @@ async function saveMany(list) {
 }
 $('saveAll').addEventListener('click', () => { const d = items.filter(i => i.st === 'done'), l = d.filter(i => !i.saved); saveMany(l.length ? l : d); });
 paint();
+// 사이트에 새 버전이 올라왔는지 확인한다 (GitHub Pages에서만)
+const VER = +/v(\d+)/.exec($('ver').textContent)[1]; let asked = 0;
+async function newer() {
+  if (!/\.github\.io$/.test(location.hostname) || Date.now() - asked < 60000) return; asked = Date.now();
+  try { const m = /id="ver">v(\d+)/.exec(await (await fetch(location.pathname + '?t=' + asked, { cache: 'no-store' })).text()), n = m ? +m[1] : 0; if (n > VER) { $('fresh').textContent = `새 버전 v${n}으로 바꾸기`; $('fresh').onclick = () => { if (stop || items.some(i => i.st === 'done' && !i.saved)) { if ($('fresh').dataset.sure) location.href = location.pathname + '?v=' + n; $('fresh').dataset.sure = 1; $('fresh').textContent = '저장 안 한 파일이 사라져요. 그래도 바꾸려면 한 번 더 누르세요'; return; } location.href = location.pathname + '?v=' + n; }; show('fresh', true); } } catch { }
+}
+newer(); document.addEventListener('visibilitychange', () => { if (!document.hidden) newer(); });
 }
 </script>
 </body>
