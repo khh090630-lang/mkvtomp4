@@ -28,7 +28,7 @@ button:disabled{opacity:.5}button:focus-visible,.pick:focus-within,input:focus-v
 </style>
 <header class="band top"><div class="in">
 <!-- 업데이트할 때마다 아래 숫자를 1 올리고 날짜를 바꾼다 -->
-<p id="ver">v12 · 12월 29일 21:05</p>
+<p id="ver">v13 · 12월 29일 22:21</p>
 <h1>MKV를 MP4로</h1>
 <button class="dark" id="fresh" hidden></button>
 <p>화질은 그대로 두고 담는 형식만 바꿔요. MP4에 자막만 넣을 수도 있어요. 영상은 이 기기 밖으로 나가지 않아요.</p>
@@ -953,7 +953,7 @@ function setup(it) {
   if (framed && /Android/.test(navigator.userAgent) && f.size > 2e8) { it.note.textContent = 'Claude 앱 안에서는 200MB가 넘는 파일을 저장할 수 없어요. 이 페이지를 크롬에서 열고 변환해 주세요.'; it.note.hidden = false; }
 }
 
-const now = () => `${stop.i}/${stop.n}개째 변환 중이에요.${stop.left} ${stop.wait ? '백그라운드에서 끊겨서 이 파일을 다시 할게요.' : kept ? '다른 앱을 써도 계속하지만, 이 화면을 켜 두면 가장 확실해요.' : '끝날 때까지 이 화면을 켜 두세요.'}`;
+const now = () => `${stop.i}/${stop.n}개째 변환 중이에요.${stop.left} ${stop.wait ? '백그라운드에서 끊겨서 이 파일을 다시 할게요.' : kept ? '백그라운드 켜짐: 다른 앱을 써도 계속해요. 이 화면을 켜 두면 가장 확실해요.' : $('keep').checked ? '백그라운드 꺼짐: 화면을 한 번 누르면 다시 켜져요.' : '끝날 때까지 이 화면을 켜 두세요.'}`;
 function paint() {
   const n = s => items.filter(i => i.st === s).length, run = !!stop, ready = n('ready'), done = items.filter(i => i.st === 'done'), left = done.filter(i => !i.saved).length;
   paintSubs(); show('idle', !items.length && !subs.length); show('full', items.length + subs.length > 0); show('all', items.length > 1); $('pickTxt').textContent = items.length ? '파일 더 고르기' : '영상과 자막 고르기';
@@ -965,21 +965,38 @@ function paint() {
 }
 
 /* ---------- 백그라운드에서 이어 가기 ---------- */
+let kept = false;
 // 소리를 재생하는 탭은 브라우저가 잘 멈추지 않는다. 귀에 안 들리는 40Hz 소리를 아주 작게 반복한다
-const hum = (() => { let a = null; return {
-  start() {
-    if (!a) { const n = 80000, d = new DataView(new ArrayBuffer(44 + n * 2)), t = (o, s) => [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 16000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); t(36, 'data'); d.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, Math.round(40 * Math.sin(i * Math.PI / 100)), true); a = new Audio(URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' }))); a.loop = true; }
-    return a.play().then(() => true, () => false);
-  },
-  stop() { if (a) { a.pause(); a.currentTime = 0; } try { navigator.mediaSession.metadata = null; } catch { } },
-  tell(s) { if (a && !a.paused) try { navigator.mediaSession.metadata = new MediaMetadata({ title: s, artist: 'MKV MP4 변환기' }); } catch { } }
-}; })();
-const TITLE = document.title; let lock = null, hid = false, kept = false;
+// 알림, 전화, 다른 앱 소리, 절전 때문에 이 소리가 끊길 수 있어서, 끊기면 다시 켠다
+const hum = (() => {
+  let a = null, want = false, mine = false, user = false, tried = false, at = -1, still = 0, since = 0, text = '';
+  const make = () => {
+    const n = 480000, d = new DataView(new ArrayBuffer(44 + n * 2)), t = (o, s) => [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 16000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); t(36, 'data'); d.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, Math.round(40 * Math.sin(i * Math.PI / 100)), true);
+    a = new Audio(URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' }))); a.loop = true;
+    a.addEventListener('pause', () => { if (!want || mine) return; mark(false); card(); if (user) return; if (!document.hidden) setTimeout(() => again(), 800); else if (!tried) { tried = true; setTimeout(() => { if (document.hidden) again(); }, 10000); } }); // 뒤에서는 한 번만 다시 켠다. 자꾸 켜면 다른 앱에서 보던 영상이 멈춘다
+    a.addEventListener('playing', () => { if (want) { user = false; mark(true); card(); } });
+    for (const [k, f] of [['play', () => { user = false; again(); }], ['pause', () => { user = true; a.pause(); }], ['stop', () => { user = true; a.pause(); }]]) try { navigator.mediaSession.setActionHandler(k, f); } catch { }
+  };
+  const mark = on => { if (kept !== on) { kept = on; if (stop) paint(); } };
+  const card = () => { try { navigator.mediaSession.metadata = new MediaMetadata({ title: a.paused ? `멈출 수 있어요. ▶를 누르면 계속해요${text ? ` · ${text}` : ''}` : text || '변환 중', artist: 'MKV MP4 변환기' }); } catch { } };
+  // 껐다 켜서 휴대폰에 "재생 중"이라고 다시 알린다
+  async function again() { if (!want || !a) return false; mine = true; a.pause(); if (a.error) a.load(); await new Promise(f => setTimeout(f, 60)); if (!want) { mine = false; return false; } const ok = await a.play().then(() => true, () => false); mine = false; at = -1; still = 0; mark(ok); return ok; }
+  setInterval(() => { if (!want || !a || a.paused) return; if (a.currentTime === at) { if (++still >= 2) again(); } else still = 0; at = a.currentTime; }, 5000);
+  const back = () => { if (document.hidden) { since = Date.now(); tried = false; } else if (want && (a.paused || Date.now() - since > 15000)) { user = false; again(); } };
+  document.addEventListener('visibilitychange', back); document.addEventListener('resume', back);
+  document.addEventListener('pointerdown', () => { if (want && !kept) { user = false; again(); } }, true);
+  return {
+    start() { if (!a) make(); want = true; user = false; text = ''; return a.play().then(() => true, () => false); },
+    stop() { want = false; if (a) { a.pause(); a.currentTime = 0; } try { navigator.mediaSession.metadata = null; } catch { } },
+    tell(s) { text = s; if (a && want) card(); }
+  };
+})();
+const TITLE = document.title; let lock = null, hid = false;
 const wake = async () => { try { if (!document.hidden) lock = await navigator.wakeLock?.request('screen'); } catch { } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) hid = true; else if (stop) wake(); });
 const seen = () => new Promise(r => { if (!document.hidden) return r(); const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); });
 try { $('keep').checked = localStorage.getItem('keep') !== '0'; } catch { }
-$('keep').addEventListener('change', () => { try { localStorage.setItem('keep', $('keep').checked ? '1' : '0'); } catch { } });
+$('keep').addEventListener('change', () => { try { localStorage.setItem('keep', $('keep').checked ? '1' : '0'); } catch { } if (stop) { if ($('keep').checked) hum.start().then(ok => { kept = ok; paint(); }); else { hum.stop(); kept = false; paint(); } } });
 
 $('go').addEventListener('click', async () => {
   const q = items.filter(i => i.st === 'ready'), total = q.reduce((s, i) => s + i.file.size, 0) || 1; let past = 0, told = -1; if (!q.length || stop) return;
