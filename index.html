@@ -28,10 +28,10 @@ button:disabled{opacity:.5}button:focus-visible,.pick:focus-within,input:focus-v
 </style>
 <header class="band top"><div class="in">
 <!-- 업데이트할 때마다 아래 숫자를 1 올리고 날짜를 바꾼다 -->
-<p id="ver">v10 · 12월 28일 22:25</p>
+<p id="ver">v11 · 12월 29일 20:45</p>
 <h1>MKV를 MP4로</h1>
 <button class="dark" id="fresh" hidden></button>
-<p>화질은 그대로 두고 담는 형식만 바꿔요. 영상은 이 기기 밖으로 나가지 않아요.</p>
+<p>화질은 그대로 두고 담는 형식만 바꿔요. MP4에 자막만 넣을 수도 있어요. 영상은 이 기기 밖으로 나가지 않아요.</p>
 <svg viewBox="0 0 360 132" role="img" aria-label="MKV 상자에서 MP4 상자로 영상, 소리, 자막이 옮겨지는 그림">
 <g fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="26" width="150" height="104" rx="5"/><rect x="208" y="26" width="150" height="104" rx="5" stroke-dasharray="7 6" id="dst"/><path d="M168 78h22m-8-8 8 8-8 8"/></g>
 <g fill="currentColor"><text x="2" y="17">MKV</text><text x="208" y="17">MP4</text></g>
@@ -39,7 +39,7 @@ button:disabled{opacity:.5}button:focus-visible,.pick:focus-within,input:focus-v
 <g class="lane"><rect x="14" y="78" width="126" height="22" rx="3" fill="#ffd6e0"/><path d="M22 86v6M29 83v12M36 87v4M43 82v14M50 85v8M57 87v4M64 83v12M71 81v16M78 85v8M85 87v4M92 83v12M99 86v6M106 82v14M113 85v8M120 87v4M127 84v10M134 87v4" stroke="#0b0f0d" stroke-width="3"/></g>
 <g class="lane"><rect x="14" y="106" width="126" height="16" rx="3" fill="#fff"/><path d="M22 114h34M64 114h22M94 114h36" stroke="#0b0f0d" stroke-width="4"/></g>
 </svg>
-<label class="pick dark" id="pickBox"><span id="pickTxt">MKV와 자막 고르기</span><input type="file" id="file" multiple aria-label="MKV와 자막 파일 고르기"></label>
+<label class="pick dark" id="pickBox"><span id="pickTxt">영상과 자막 고르기</span><input type="file" id="file" multiple aria-label="영상과 자막 파일 고르기"></label>
 </div></header>
 
 <style>
@@ -64,7 +64,7 @@ video{width:100%;max-height:60vh;background:#000;border-radius:4px;display:block
 #keepBox{border-top:2px solid var(--ink)}#acts{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:grid;gap:10px;border-top:1px solid var(--line);z-index:1}
 </style>
 <main class="band" id="work"><div class="in">
-<p id="idle" class="soft">영상 여러 개와 자막 파일을 한꺼번에 골라도 돼요. 이름을 비교해서 맞는 것끼리 묶고, 자막이 든 MP4로 만들어요.</p>
+<p id="idle" class="soft">MKV나 MP4 영상 여러 개와 자막 파일을 한꺼번에 골라도 돼요. 이름을 비교해서 맞는 것끼리 묶고, 자막이 든 MP4로 만들어요.</p>
 <div id="full" hidden>
 <div id="all" hidden><label class="fld" for="base">이름 한꺼번에 바꾸기</label><div class="row"><input id="base" type="text" autocomplete="off" placeholder="예: 여행 영상"><button class="line" id="apply">적용</button></div><p class="soft">목록 순서대로 뒤에 번호가 붙어요.</p></div>
 <div id="lone" hidden><p class="fld">짝을 못 찾은 자막</p><p class="soft">어느 영상에 넣을지 골라 주세요.</p><div id="loneList"></div></div>
@@ -73,7 +73,7 @@ video{width:100%;max-height:60vh;background:#000;border-radius:4px;display:block
 <div class="two"><button class="line" id="cmp" hidden>원본 화면 보기</button><button class="line" id="spot" hidden>다른 장면 보기</button></div>
 <label class="fld"><span>글자 크기 <span id="sizeTxt">100%</span></span><input type="range" id="burnSize" min="30" max="100" step="2" value="54"></label>
 <label class="fld">용량<select id="burnRate"><option value="1" selected>원본과 비슷하게 (화질 우선)</option><option value=".75">조금 줄이기</option><option value=".55">절반쯤으로 줄이기</option></select></label><p class="soft" id="guess"></p></div>
-<p class="soft" id="burnNo" hidden>이 브라우저에서는 자막을 새길 수 없어요. 최신 크롬에서 열어 주세요.</p></div>
+<p class="soft" id="burnNo" hidden>이 브라우저에서는 자막을 새길 수 없어요. 최신 크롬에서 열어 주세요. 휴대폰을 돌려 찍은 영상도 새길 수 없어요. 자막은 켜고 끄는 방식으로 들어가요.</p></div>
 <div id="list"></div>
 <label class="opt" id="keepBox"><input type="checkbox" id="keep" checked><span>다른 앱을 쓰는 동안에도 계속하기<small>변환하는 동안 들리지 않는 소리를 재생해서 휴대폰이 멈추지 않게 해요. 듣던 음악은 멈출 수 있어요.</small></span></label>
 <div id="acts"><p id="state" class="soft" role="status"></p><button class="go" id="go">MP4로 바꾸기</button><button class="line" id="stop" hidden>취소</button><button class="go" id="saveAll" hidden>모두 저장</button></div>
@@ -84,7 +84,7 @@ video{width:100%;max-height:60vh;background:#000;border-radius:4px;display:block
 <footer class="band foot"><div class="in"><h2>이런 파일은 이렇게 돼요</h2><dl>
 <div><dt>영상은 다시 압축하지 않아요</dt><dd>자막을 새길 때만 다시 만들어요. H.264, H.265, AV1, VP9 영상을 그대로 옮겨요. 재생이 안 되던 코덱이라면 MP4로 바꿔도 안 될 수 있어요.</dd></div>
 <div><dt>소리는 필요할 때만 바꿔요</dt><dd>AAC, MP3, Opus, FLAC은 그대로 옮겨요. AC-3, Vorbis, PCM은 어디서나 나오는 AAC로 바꿔요. E-AC-3는 바꿀 수 없어서 텔레그램이나 크롬에서 소리가 안 날 수 있어요. DTS와 TrueHD는 옮길 수 없어요.</dd></div>
-<div><dt>자막은 글자 자막만 들어가요</dt><dd>MKV 안의 자막과 따로 고른 SRT, SMI, ASS, VTT 파일을 넣어요. 글자만 옮겨서 색과 위치는 사라져요. 그림 자막(PGS, VobSub)은 빠져요.</dd></div>
+<div><dt>자막은 글자 자막만 들어가요</dt><dd>영상 안의 자막과 따로 고른 SRT, SMI, ASS, VTT 파일을 넣어요. 글자만 옮겨서 색과 위치는 사라져요. 그림 자막(PGS, VobSub)은 빠져요.</dd></div>
 </dl></div></footer>
 
 <script id="ac3">
@@ -274,9 +274,75 @@ const Remux = (() => {
   const A = { A_AAC: 'AAC', 'A_MPEG/L3': 'MP3', 'A_MPEG/L2': 'MP2', A_AC3: 'AC-3', A_EAC3: 'E-AC-3', A_OPUS: 'Opus', A_FLAC: 'FLAC' };
   const nameOf = t => V[t.codec] || A[t.codec] || { A_VORBIS: 'Vorbis', A_TRUEHD: 'TrueHD' }[t.codec] || t.codec.replace(/^[VAS]_/, '').replace('PCM/INT/LIT', 'PCM').replace('PCM/FLOAT/IEEE', 'PCM').replace(/\/.*/, x => t.codec[0] === 'S' ? x : '');
 
+
+  /* ---------- MP4 읽기: MKV 트랙과 같은 모양으로 맞춘다 ---------- */
+  const four = (b, i) => String.fromCharCode(...b.subarray(i, i + 4));
+  const dv = b => new DataView(b.buffer, b.byteOffset, b.length);
+  function atoms(b, i = 0) { const r = [], d = dv(b); while (i + 8 <= b.length) { let n = d.getUint32(i), h = 8; if (n === 1 && i + 16 <= b.length) { n = d.getUint32(i + 8) * 2 ** 32 + d.getUint32(i + 12); h = 16; } if (n === 0) n = b.length - i; if (n < h || i + n > b.length) break; r.push([four(b, i + 4), b.subarray(i + h, i + n)]); i += n; } return r; }
+  const kid = (b, ...path) => { for (const k of path) { b = b && atoms(b).find(a => a[0] === k)?.[1]; } return b || null; };
+  // esds에서 [소리 종류, 코덱 정보]
+  function esInfo(b) { let i = 4, oti = 0, priv = null; while (i < b.length) { const tag = b[i++]; let n = 0, c; do { c = b[i++]; n = n << 7 | c & 127; } while (c & 128); if (tag === 3) { const f = b[i + 2]; i += 3 + (f & 128 ? 2 : 0) + (f & 64 ? 1 + b[i + 3] : 0) + (f & 32 ? 2 : 0); } else if (tag === 4) { oti = b[i]; i += 13; } else if (tag === 5) { priv = b.slice(i, i + n); break; } else i += n; } return [oti, priv]; }
+  function mp4Track(b) {
+    const tk = kid(b, 'tkhd'), md = kid(b, 'mdia', 'mdhd'), kind = four(kid(b, 'mdia', 'hdlr') || new Uint8Array(12), 8), st = kid(b, 'mdia', 'minf', 'stbl'), sd = st && kid(st, 'stsd'); if (!tk || !md || !sd) return null;
+    const D = dv(tk), L = dv(md), lo = md[0] ? 20 : 12, lg = L.getUint16(lo + (md[0] ? 12 : 8)), e = atoms(sd, 8)[0]; if (!e) return null;
+    const t = { id: D.getUint32(tk[0] ? 20 : 12), type: { vide: 1, soun: 2, sbtl: 17, text: 17, subt: 17, subp: 17 }[kind] || 0, codec: '?_' + e[0].trim(), lang: lg >= 0x421 ? String.fromCharCode(...[10, 5, 0].map(k => (lg >> k & 31) + 96)) : 'und', name: '', def: !!(tk[3] & 1), dd: 0, delay: 0, priv: null, strip: null, zlib: false, locked: /^enc/.test(e[0]), rate: 8000, ch: 1, bits: 0, w: 0, h: 0, dw: 0, dh: 0, unit: 0, col: null, ts: L.getUint32(lo) || 1, st, shift: 0, wait: 0 };
+    const [fmt, x] = e, X = dv(x), el = kid(b, 'edts', 'elst');
+    if (el) { const E = dv(el), w = el[0] ? 20 : 12; for (let i = 0, p = 8; i < E.getUint32(4) && p + w <= el.length; i++, p += w) { const len = el[0] ? E.getUint32(p) * 2 ** 32 + E.getUint32(p + 4) : E.getUint32(p), at = el[0] ? E.getInt32(p + 8) * 2 ** 32 + E.getUint32(p + 12) : E.getInt32(p + 4); if (at < 0) t.wait += len; else { t.shift = at; break; } } }
+    if (t.type === 1) {
+      t.w = X.getUint16(24); t.h = X.getUint16(26); const c = Object.fromEntries(atoms(x, 78));
+      if (/^avc[13]$/.test(fmt)) t.codec = 'V_MPEG4/ISO/AVC', t.priv = c.avcC?.slice(); else if (/^(hvc1|hev1|dvh1|dvhe)$/.test(fmt)) t.codec = 'V_MPEGH/ISO/HEVC', t.priv = c.hvcC?.slice(); else if (fmt === 'av01') t.codec = 'V_AV1', t.priv = c.av1C?.slice(); else if (fmt === 'vp09') t.codec = 'V_VP9'; else if (fmt === 'mp4v' && c.esds) { const [o, p] = esInfo(c.esds); if (o === 0x20) t.codec = 'V_MPEG4/ISO/ASP', t.priv = p; }
+      if (c.pasp) { const q = dv(c.pasp); if (q.getUint32(0) && q.getUint32(4)) { t.dw = t.w * q.getUint32(0); t.dh = t.h * q.getUint32(4); } }
+      if (c.colr && /^ncl[xc]$/.test(four(c.colr, 0))) { const q = dv(c.colr); t.col = { p: q.getUint16(4), t: q.getUint16(6), m: q.getUint16(8), r: four(c.colr, 0) === 'nclx' && c.colr[10] & 128 ? 2 : 1 }; }
+      const m = tk[0] ? 52 : 40, mat = Array.from({ length: 9 }, (_, i) => D.getUint32(m + i * 4)); if (mat[1] || mat[3] || mat[0] !== mat[4]) { t.turn = mat; t.turn[6] = D.getUint32(m + 24); }
+    } else if (t.type === 2) {
+      const v = X.getUint16(8); t.ch = X.getUint16(16) || 2; t.rate = X.getUint32(24) / 65536 || t.ts; let k = atoms(x, 28 + (v === 1 ? 16 : v === 2 ? 36 : 0)); const wv = k.find(a => a[0] === 'wave'); if (wv) k = k.concat(atoms(wv[1])); const c = Object.fromEntries(k);
+      if (fmt === 'mp4a' && c.esds) {
+        const [o, p] = esInfo(c.esds); if (o === 0x40 || o >= 0x66 && o <= 0x68) { t.codec = 'A_AAC'; t.priv = p; if (p?.length > 1) { const q = rd(p); let a = q(5); if (a === 31) q(6); const f = q(4), hz = f === 15 ? q(24) : RATES[f], n = q(4); if (hz) t.rate = hz; if (n) t.ch = n === 7 ? 8 : n; } } else if (o === 0x69 || o === 0x6B) t.codec = 'A_MPEG/L3'; else if (o === 0xA5) t.codec = 'A_AC3'; else if (o === 0xA6) t.codec = 'A_EAC3'; else if (o === 0xA9) t.codec = 'A_DTS';
+      } else if (fmt === '.mp3') t.codec = 'A_MPEG/L3';
+      else if (fmt === 'ac-3') { t.codec = 'A_AC3'; if (c.dac3) { const q = rd(c.dac3); q(10); const a = q(3); t.ch = [2, 1, 2, 3, 3, 4, 4, 5][a] + q(1); } }
+      else if (fmt === 'ec-3') { t.codec = 'A_EAC3'; if (c.dec3) { const q = rd(c.dec3); q(16); q(12); const a = q(3); t.ch = [2, 1, 2, 3, 3, 4, 4, 5][a] + q(1); } }
+      else if (fmt === 'Opus' && c.dOps) { const o = c.dOps, q = dv(o), h = new Uint8Array(19 + Math.max(0, o.length - 11)), H = dv(h); h.set(enc.encode('OpusHead')); h[8] = 1; h[9] = t.ch = o[1]; H.setUint16(10, q.getUint16(2), true); H.setUint32(12, q.getUint32(4), true); H.setInt16(16, q.getInt16(8), true); h.set(o.subarray(10), 18); t.codec = 'A_OPUS'; t.rate = 48000; t.priv = h; }
+      else if (fmt === 'fLaC' && c.dfLa) { t.codec = 'A_FLAC'; t.priv = cat([enc.encode('fLaC'), c.dfLa.subarray(4)]); }
+      else if (/^(sowt|twos|lpcm|ipcm|in24|in32|fl32|fpcm)$/.test(fmt)) t.codec = 'A_PCM';
+      t.delay = t.shift * 1e9 / t.ts;
+    } else if (t.type === 17) t.codec = fmt === 'tx3g' ? 'S_TEXT/UTF8' : 'S_' + fmt;
+    return t;
+  }
+  async function openMp4(file) {
+    let p = 0, moov = null, frag = false;
+    while (p + 8 <= file.size) {
+      const h = new Uint8Array(await file.slice(p, p + 16).arrayBuffer()), d = dv(h), ty = four(h, 4); let n = d.getUint32(0), k = 8; if (n === 1 && h.length === 16) { n = d.getUint32(8) * 2 ** 32 + d.getUint32(12); k = 16; } if (!n) n = file.size - p; if (n < k) break;
+      if (ty === 'moov') { if (p + n > file.size) break; moov = new Uint8Array(await file.slice(p + k, p + n).arrayBuffer()); break; } if (ty === 'moof') frag = true; p += n;
+    }
+    if (!moov) throw fail('영상 정보가 없는 MP4예요. 받다가 끊긴 파일일 수 있어요. 다시 받아 주세요.');
+    if (frag || kid(moov, 'mvex')) throw fail('조각으로 나뉜 특수한 MP4라서 아직 읽을 수 없어요.');
+    const mv = kid(moov, 'mvhd'), M = mv && dv(mv), ts = M ? M.getUint32(mv[0] ? 20 : 12) || 1 : 1, info = { file, mp4: true, scale: 1e6, dur: M ? (mv[0] ? M.getUint32(24) * 2 ** 32 + M.getUint32(28) : M.getUint32(16)) / ts : 0, tracks: [] };
+    const traks = atoms(moov).filter(a => a[0] === 'trak').map(a => a[1]), chap = new Set(traks.flatMap(b => { const c = kid(b, 'tref', 'chap'); return c ? Array.from({ length: c.length >> 2 }, (_, i) => dv(c).getUint32(i * 4)) : []; }));
+    info.tracks = traks.map(mp4Track).filter(t => t && t.type && !chap.has(t.id));
+    for (const t of info.tracks) { t.wait = t.wait * 1e9 / ts; const s = kid(t.st, 'stts'); if (t.type === 1 && s) { const S = dv(s), n = S.getUint32(4); let d = 0, most = 0; for (let i = 0; i < n; i++) { const c = S.getUint32(8 + i * 8); if (c > most) { most = c; d = S.getUint32(12 + i * 8); } } t.dd = d * 1e9 / t.ts; } }
+    info.tracks.sort((a, b) => (a.type === 1 && !V[a.codec]) - (b.type === 1 && !V[b.codec])); // 표지 그림은 뒤로
+    return info;
+  }
+  // 조각 목록: 위치, 크기, 읽는 시각, 보이는 시각, 길이, 키프레임
+  function listOf(t) {
+    if (t.list) return t.list; const g = k => kid(t.st, k), z = g('stsz'), co = g('stco') || g('co64'), sc = g('stsc'), tt = g('stts'), ct = g('ctts'), ss = g('stss'); if (!z || !co || !sc || !tt) return t.list = { n: 0 };
+    const Z = dv(z), C = dv(co), S = dv(sc), T = dv(tt), one = Z.getUint32(4), n = Z.getUint32(8), big = !g('stco'), nc = C.getUint32(4), ns = S.getUint32(4), r = { n, off: new Float64Array(n), size: new Uint32Array(n), dts: new Float64Array(n), cts: new Int32Array(n), dur: new Uint32Array(n), key: new Uint8Array(n).fill(ss ? 0 : 1) };
+    let k = 0; for (let c = 0, q = 0; c < nc && k < n; c++) { while (q + 1 < ns && S.getUint32(8 + (q + 1) * 12) <= c + 1) q++; let o = big ? C.getUint32(8 + c * 8) * 2 ** 32 + C.getUint32(12 + c * 8) : C.getUint32(8 + c * 4); for (let m = S.getUint32(12 + q * 12); m-- && k < n; k++) { r.off[k] = o; o += r.size[k] = one || Z.getUint32(12 + k * 4); } } r.n = k;
+    let at = 0; k = 0; for (let i = 0; i < T.getUint32(4); i++) { const d = T.getUint32(12 + i * 8); for (let m = T.getUint32(8 + i * 8); m-- && k < n; k++) { r.dts[k] = at; r.dur[k] = d; at += d; } }
+    if (ct) { const Q = dv(ct); k = 0; for (let i = 0; i < Q.getUint32(4); i++) { const d = Q.getInt32(12 + i * 8); for (let m = Q.getUint32(8 + i * 8); m-- && k < n; k++) r.cts[k] = d; } }
+    if (ss) { const Q = dv(ss); for (let i = 0; i < Q.getUint32(4); i++) { const x = Q.getUint32(8 + i * 4) - 1; if (x < n) r.key[x] = 1; } }
+    return t.list = r;
+  }
+  // 조각 i가 보이는 시각(ns). 소리 앞의 빈 샘플은 MKV처럼 delay로 따로 센다
+  const nsAt = (t, l, i) => (l.dts[i] + l.cts[i] - (t.type === 2 ? 0 : t.shift)) * 1e9 / t.ts + t.wait;
+  // 영상, 소리, 자막이 파일 안에서 떨어져 있어도 다시 읽지 않도록 창을 여러 개 둔다
+  function reader(file, n) { const w = Array.from({ length: n }, () => new Src(file)); return async (p, len) => { let i = w.findIndex(s => s.has(p, len)); const s = w.splice(i < 0 ? n - 1 : i, 1)[0]; w.unshift(s); if (i < 0) await s.load(p, len); return s.b.subarray(p - s.o, p - s.o + len); }; }
+  const tx = u => { const n = u[0] << 8 | u[1], b = u.subarray(2, 2 + n); return b[0] === 0xFE && b[1] === 0xFF ? enc.encode(new TextDecoder('utf-16be').decode(b.subarray(2))) : b; };
+
   async function open(file) {
     const src = new Src(file); await src.load(0, 64);
-    if (head(src.b, 0)?.[0] !== 0x1A45DFA3) throw fail('MKV 파일이 아니에요. 확장자가 .mkv인 영상을 골라 주세요.');
+    if (/^(ftyp|moov|mdat|free|skip|wide)$/.test(four(src.b, 4))) return finish(await openMp4(file));
+    if (head(src.b, 0)?.[0] !== 0x1A45DFA3) throw fail('MKV나 MP4 영상이 아니에요. 확장자가 .mkv 또는 .mp4인 영상을 골라 주세요.');
     const info = { file, scale: 1e6, dur: 0, tracks: [] };
     await scan(src, new Set([0x1549A966, 0x1654AE6B]), (id, b) => {
       if (id === CLU) return false;
@@ -284,11 +350,15 @@ const Remux = (() => {
       if (id === 0x1654AE6B) info.tracks = kids(b).filter(k => k[0] === 0xAE).map(k => track(k[1]));
     });
     info.dur = info.dur * info.scale / 1e9;
+    return finish(info);
+  }
+  // 트랙마다 이름과 옮길 수 있는지를 정한다 (MKV, MP4 공통)
+  async function finish(info) {
     for (const t of info.tracks) {
       if (t.codec.startsWith('A_AAC')) { if (!t.priv) t.priv = asc(t); t.codec = 'A_AAC'; }
       t.label = nameOf(t);
       t.copy = !t.locked && !(t.zlib && t.type !== 17) && (t.type === 1 ? !!V[t.codec] && (t.codec === 'V_VP9' || !!t.priv) : t.type === 2 ? !!A[t.codec] && (!!t.priv || !/OPUS|FLAC/.test(t.codec)) : /^S_(TEXT\/(UTF8|ASS|SSA|WEBVTT)|ASS|SSA)/.test(t.codec));
-      if (t.type === 2 && !t.locked && !t.zlib) t.xcode = await canXcode(t); if (t.type === 1 && t.copy) t.burn = await canBurn(t);
+      if (t.type === 2 && !t.locked && !t.zlib) t.xcode = await canXcode(t); if (t.type === 1 && t.copy) t.burn = !t.turn && await canBurn(t);
     }
     return info;
   }
@@ -425,15 +495,20 @@ const Remux = (() => {
   async function preview(info, ratio, pos, gone = () => false) {
     const t = info.tracks.find(t => t.type === 1 && t.copy), subs = info.tracks.filter(t => t.type === 17 && t.copy && !t.zlib), sub = subs.find(t => t.lang === 'kor') || subs.find(t => t.def) || subs[0], src = new Src(info.file);
     let start = 0, p = Math.floor(info.file.size * pos);
-    find: while (p < info.file.size - 16) { await src.load(p, 16); const b = src.b; let i = 0; for (; i + 16 < b.length; i++) if (b[i] === 0x1F && b[i + 1] === 0x43 && b[i + 2] === 0xB6 && b[i + 3] === 0x75) { const h = head(b, i); if (h && [0xE7, 0xBF, 0xEC, 0xAB].includes(b[h[2]])) { start = src.o + i; break find; } } p = src.o + Math.max(1, i); }
+    find: while (!info.mp4 && p < info.file.size - 16) { await src.load(p, 16); const b = src.b; let i = 0; for (; i + 16 < b.length; i++) if (b[i] === 0x1F && b[i + 1] === 0x43 && b[i + 2] === 0xB6 && b[i + 3] === 0x75) { const h = head(b, i); if (h && [0xE7, 0xBF, 0xEC, 0xAB].includes(b[h[2]])) { start = src.o + i; break find; } } p = src.o + Math.max(1, i); }
     const got = []; let clu = 0, cue = '';
+    if (info.mp4) {
+      const l = listOf(t), read = reader(info.file, 2); let i = Math.min(l.n - 1, Math.floor(l.n * pos)); while (i > 0 && !l.key[i]) i--;
+      const t0 = nsAt(t, l, i) / 1e6; for (; i < l.n && got.length < 130 && !gone(); i++) { const ms = nsAt(t, l, i) / 1e6; if (got.length >= 40 && ms - t0 >= 2000) break; if (l.off[i] + l.size[i] > info.file.size) break; got.push([ms, !!l.key[i], (await read(l.off[i], l.size[i])).slice()]); }
+      if (sub) { const q = listOf(sub), at = t0 + 1000; let b = -1, far = Infinity; for (let j = 0; j < q.n; j++) if (q.size[j] > 2) { const d = Math.abs(nsAt(sub, q, j) / 1e6 + q.dur[j] * 500 / sub.ts - at); if (d < far) { far = d; b = j; } } if (b >= 0 && far < 15000) cue = cleanCue(sub, dec.decode(tx(await read(q.off[b], q.size[b])))); }
+    }
     const take = (b, key) => {
       const n = Math.clz32(b[0]) - 23; let id = b[0] & (0xff >> n); for (let k = 1; k < n; k++) id = id * 256 + b[k]; if (id !== t.id && id !== sub?.id) return;
       const ms = (clu + ((b[n] << 8 | b[n + 1]) << 16 >> 16)) * info.scale / 1e6; let u = b.slice(n + 3);
       if (id === t.id) { if (key === null) key = !!(b[n + 2] & 128); if (!got.length && !key) return; if (t.strip) u = cat([t.strip, u]); got.push([ms, key, u]); return got.length < 40 || ms - got[0][0] < 2000 && got.length < 130; }
       if (sub.strip) u = cat([sub.strip, u]); const s = cleanCue(sub, dec.decode(u)); if (s) cue = s;
     };
-    await scan(src, new Set([0xE7, 0xA3, 0xA0]), (id, b) => {
+    if (!info.mp4) await scan(src, new Set([0xE7, 0xA3, 0xA0]), (id, b) => {
       if (gone()) return false; if (id === CLU) return; if (id === 0xE7) { clu = uint(b); return; } if (id === 0xA3) return take(b, null);
       let k = null, r = false; for (const [i, x] of kids(b)) { if (i === 0xA1) k = x; else if (i === 0xFB) r = true; } return k ? take(k, !r) : undefined;
     }, start);
@@ -559,20 +634,53 @@ const Remux = (() => {
         let u = fr[k]; if (!u.length) continue; const t = info.tracks.find(t => t.id === id);
         if (t.strip) u = cat([t.strip, u]);
         const at = k ? NaN : ns;
-        if (o.kind === 's') { if (t.zlib) u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); let s = dec.decode(u); if (/ASS|SSA/.test(t.codec)) s = s.split(',').slice(8).join(',').replace(/\{[^}]*\}/g, '').replace(/\\N/gi, '\n').replace(/\\h/g, ' '); s = s.replace(/<[^>]*>/g, '').replace(/\r/g, '').trim(); if (s) o.cues.push([ns / 1e6, dur ? dur * info.scale / 1e6 : 3000, s]); }
-        else if (o.kind === 'a' && xc) { o.start ??= ns - t.delay; await xc.put(u, Math.round((k ? (last += samples(t.codec, u) / xc.rate * 1e9 || 0) : (last = ns)) / 1e3)); }
-        else if (o.kind === 'v' && vb) await vb.put(u, ns, key);
-        else {
-          if (o.pend.length && (ns - o.pt > 5e8 || o.pb > 1 << 20)) flush(o);
-          if (!o.pend.length) o.pt = ns;
-          add(o, u, at, key, o.kind === 'a' ? samples(t.codec, u) : 0);
+        await piece(o, t, u, at, ns, key, dur * info.scale / 1e6, o.kind === 'a' && xc ? k ? last += samples(t.codec, u) / xc.rate * 1e9 || 0 : last = ns : 0, 0);
+      }
+    }
+    // at: 보이는 시각(모르면 NaN), ms: 자막 길이, when: 소리를 변환할 때 쓰는 시각, len: 소리 샘플 수(모르면 0)
+    async function piece(o, t, u, at, ns, key, ms, when, len) {
+      if (o.kind === 's') { if (t.zlib) u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); const s = cleanCue(t, dec.decode(u)); if (s) o.cues.push([ns / 1e6, ms || 3000, s]); }
+      else if (o.kind === 'a' && xc) { o.start ??= ns - t.delay; await xc.put(u, Math.round(when / 1e3)); }
+      else if (o.kind === 'v' && vb) await vb.put(u, ns, key);
+      else {
+        if (o.pend.length && (ns - o.pt > 5e8 || o.pb > 1 << 20)) flush(o);
+        if (!o.pend.length) o.pt = ns;
+        add(o, u, at, key, o.kind === 'a' ? len || samples(t.codec, u) : 0);
+      }
+      if (xc && o.kind === 'v') { const q = outs.get(a.id); if (q.pend.length > 24) flush(q); }
+    }
+    // MP4에 자막만 넣을 때: 영상과 소리는 복사하지 않고 원본 파일의 그 부분을 그대로 가리킨다. 임시 공간이 거의 들지 않는다
+    async function refer() {
+      const q = [...outs.values()].filter(o => o.kind !== 's').map(o => { const t = info.tracks.find(t => t.id === o.tr.id); return { o, t, l: listOf(t) }; }); let lo = Infinity, hi = 0, sum = 0;
+      for (const { l } of q) for (let i = 0; i < l.n; i++) { sum += l.size[i]; if (l.off[i] < lo) lo = l.off[i]; if (l.off[i] + l.size[i] > hi) hi = l.off[i] + l.size[i]; }
+      if (!sum || hi > info.file.size || sum < (hi - lo) * .97) return false; // 잘렸거나 버릴 내용이 많으면 하나씩 옮긴다
+      const part = info.file.slice(lo, hi);
+      try { const b = new Blob([new Uint8Array(8), part]); if ((await b.slice(-64).arrayBuffer()).byteLength !== Math.min(64, b.size)) return false; } catch { return false; }
+      for (const { o, t, l } of q) {
+        let end = -1, run = 0, n = 0;
+        for (let i = 0; i < l.n; i++) {
+          const z = l.size[i], ns = nsAt(t, l, i); if (!z) continue; o.first ||= new Uint8Array(await info.file.slice(l.off[i], l.off[i] + (o.kind === 'a' ? z : Math.min(z, 4096))).arrayBuffer());
+          if (l.off[i] !== end || run > 1 << 20 || n >= 200) { o.ch.push(l.off[i] - lo, 0); run = n = 0; } o.ch[o.ch.length - 1]++; run += z; n++; end = l.off[i] + z;
+          o.sz.push(z); o.pts.push(ns); o.key.push(!!l.key[i]); o.dur.push(o.kind === 'a' ? Math.round(l.dur[i] * t.rate / t.ts) || samples(t.codec, o.first) : 0);
         }
-        if (xc && o.kind === 'v') { const q = outs.get(a.id); if (q.pend.length > 24) flush(q); }
+      }
+      parts.push(part); off = hi - lo; return true;
+    }
+    // MP4: 시각 순서대로 조각을 꺼낸다
+    async function walk() {
+      const done = !xc && !vb && await refer(), q = [...outs.values()].filter(o => !o.tr.ext && !(done && o.kind !== 's') && info.tracks.some(t => t.id === o.tr.id)).map(o => { const t = info.tracks.find(t => t.id === o.tr.id), l = listOf(t); return { o, t, l, i: 0, at: l.n ? l.dts[0] / t.ts + t.wait / 1e9 : 0 }; }), read = reader(info.file, q.length + 1); let all = 1, past = 0; for (const x of q) for (let i = 0; i < x.l.n; i++) all += x.l.size[i];
+      for (;;) {
+        let x = null; for (const y of q) if (y.i < y.l.n && (!x || y.at < x.at)) x = y; if (!x) break;
+        if (stop.on) throw Object.assign(new Error('cancel'), { cancel: true });
+        const { o, t, l } = x, i = x.i++, n = l.size[i]; past += n; if (x.i < l.n) x.at = l.dts[x.i] / t.ts + t.wait / 1e9;
+        const w = performance.now(); if (w - tick > 80) { tick = w; onP(Math.min(.99, past / all)); await 0; }
+        if (!n || l.off[i] + n > info.file.size) continue; let u = await read(l.off[i], n), ns = nsAt(t, l, i); if (o.kind === 's') { u = tx(u); if (!u.length) continue; } else if (!xc || o.kind !== 'a') u = vb && o.kind === 'v' ? u : u.slice();
+        await piece(o, t, u, ns, ns, !!l.key[i], l.dur[i] * 1e3 / t.ts, ns, Math.round(l.dur[i] * t.rate / t.ts));
       }
     }
     let clu = 0, last = 0, tick = 0;
     try {
-      await scan(new Src(info.file), new Set([0xE7, 0xA3, 0xA0]), (id, b, end) => {
+      if (info.mp4) await walk(); else await scan(new Src(info.file), new Set([0xE7, 0xA3, 0xA0]), (id, b, end) => {
         if (stop.on) throw Object.assign(new Error('cancel'), { cancel: true });
         if (id === CLU) { const n = performance.now(); if (n - tick > 80) { tick = n; onP(Math.min(.99, end / info.file.size)); } return; }
         if (id === 0xE7) { clu = uint(b); return; }
@@ -632,7 +740,7 @@ const Remux = (() => {
         const el = []; if (x.wait) el.push(x.wait, 0xffffffff, 0x10000); el.push(show, x.trim, 0x10000);
         const cof = big ? full('co64', 0, 0, cat([u32(co.length), u32(...co.flatMap(n => [Math.floor(n / 2 ** 32), n >>> 0]))])) : full('stco', 0, 0, table(co, 1));
         return box('trak',
-          full('tkhd', 0, sub && o !== main ? 2 : 3, u32(0, 0, i + 1, 0, td, 0, 0), u16(sub ? 1 : 0, sub ? 2 : 0, o.kind === 'a' ? 256 : 0, 0), u32(...M), u32(o.kind === 'a' ? 0 : W * 65536, o.kind === 'a' ? 0 : H * 65536)),
+          full('tkhd', 0, sub && o !== main ? 2 : 3, u32(0, 0, i + 1, 0, td, 0, 0), u16(sub ? 1 : 0, sub ? 2 : 0, o.kind === 'a' ? 256 : 0, 0), u32(...(vid && t.turn || M)), u32(o.kind === 'a' ? 0 : W * 65536, o.kind === 'a' ? 0 : H * 65536)),
           x.wait || x.trim ? box('edts', full('elst', 0, 0, table(el, 3))) : B(),
           box('mdia', full('mdhd', 0, 0, u32(0, 0, ts, md), u16(L, 0)), full('hdlr', 0, 0, u32(0), enc.encode(vid ? 'vide' : sub ? 'sbtl' : 'soun'), u32(0, 0, 0), B(0)),
             box('minf', vid ? full('vmhd', 0, 1, u32(0, 0)) : sub ? full('nmhd', 0, 0) : full('smhd', 0, 0, u32(0)), box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1))),
@@ -733,7 +841,7 @@ const move = p => { lanes.forEach((l, i) => l.setAttribute('transform', `transla
 const items = [], subs = []; let seq = 0, stop = null, saving = false;
 
 const why = e => e.user ? e.message : e.name === 'NotReadableError' || e.name === 'NotFoundError' ? '파일을 읽지 못했어요. 클라우드에 있는 파일이면 기기에 내려받은 뒤 다시 골라 주세요.' : '변환하지 못했어요. 저장 공간이 넉넉한지 확인하고 다시 해 보세요.';
-const strip = s => s.trim().replace(/\.(mp4|mkv|webm)$/i, '').replace(/[\\/:*?"<>|]/g, '_').trim();
+const strip = s => s.trim().replace(/\.(mp4|m4v|mov|mkv|webm)$/i, '').replace(/[\\/:*?"<>|]/g, '_').trim();
 // 겹치는 이름에는 (2), (3)을 붙인다
 function finalName(it) { const names = new Set(); for (const x of items) { const b = strip(x.name.value) || strip(x.file.name) || 'video'; let n = b, k = 2; while (names.has(n.toLowerCase())) n = `${b} (${k++})`; names.add(n.toLowerCase()); if (x === it) return n + '.mp4'; } }
 
@@ -838,7 +946,7 @@ function setup(it) {
   const txt = ss.filter(t => t.copy).length, pic = ss.length - txt; let sub = null;
   if (txt) it.opts.append(sub = row(it, 'checkbox', 'subs', '1', `안에 든 자막 ${txt}개 넣기`, pic ? `그림 자막 ${pic}개는 빠져요` : '플레이어에서 켜고 끌 수 있어요', true));
   it.read = () => { const c = it.opts.querySelector('input[type=radio]:checked')?.value, t = as.find(t => String(t.id) === c), can = !!(t && t.copy && t.xcode && (t.xcode === 'AAC' || t.codec === 'A_AC3')); aac.hidden = !can; return { t, opt: { audio: t ? t.id : null, aac: can && aac.firstChild.checked, subs: !!sub?.firstChild.checked, burn: burning(it) ? { size: sizeNow(), rate: +$('burnRate').value } : null, ext: subs.filter(s => s.it === it).flatMap(s => s.tracks).sort((a, b) => (b.lang === 'kor') - (a.lang === 'kor')) } }; };
-  const sync = () => { const { t, opt } = it.read(); it.sum.textContent = (t ? `${title(t, as.indexOf(t))} (${opt.aac || !t.copy ? `${t.label} → ${t.xcode}` : t.label})${/^A_(AC3|EAC3)$/.test(t.codec) && !opt.aac ? ' · 텔레그램에서 소리가 안 날 수 있어요' : ''}` : as.length && !pick ? `소리 없음 (${as[0].label} 소리는 옮길 수 없어요)` : '소리 없음') + ((opt.subs ? txt : 0) + opt.ext.length ? opt.burn ? ', 자막 새김' : `, 자막 ${(opt.subs ? txt : 0) + opt.ext.length}개` : ''); }; it.sync = sync;
+  const sync = () => { const { t, opt } = it.read(); it.sum.textContent = (t ? `${title(t, as.indexOf(t))} (${opt.aac || !t.copy ? `${t.label} → ${t.xcode}` : t.label})${/^A_(AC3|EAC3)$/.test(t.codec) && !opt.aac ? ' · 텔레그램에서 소리가 안 날 수 있어요' : ''}` : as.length && !pick ? `소리 없음 (${as[0].label} 소리는 옮길 수 없어요)` : '소리 없음') + ((opt.subs ? txt : 0) + opt.ext.length ? opt.burn ? ', 자막 새김' : `, 자막 ${(opt.subs ? txt : 0) + opt.ext.length}개` : '') + (info.mp4 && t?.copy && !opt.aac && !opt.ext.length && !opt.burn ? ' · 이미 MP4라서 바뀌는 게 없어요' : ''); }; it.sync = sync;
   it.opts.onchange = () => { sync(); redo(it); paint(); }; sync();
   if (framed && /Android/.test(navigator.userAgent) && f.size > 2e8) { it.note.textContent = 'Claude 앱 안에서는 200MB가 넘는 파일을 저장할 수 없어요. 이 페이지를 크롬에서 열고 변환해 주세요.'; it.note.hidden = false; }
 }
@@ -846,11 +954,11 @@ function setup(it) {
 const now = () => `${stop.i}/${stop.n}개째 변환 중이에요.${stop.left} ${stop.wait ? '백그라운드에서 끊겨서 이 파일을 다시 할게요.' : kept ? '다른 앱을 써도 계속하지만, 이 화면을 켜 두면 가장 확실해요.' : '끝날 때까지 이 화면을 켜 두세요.'}`;
 function paint() {
   const n = s => items.filter(i => i.st === s).length, run = !!stop, ready = n('ready'), done = items.filter(i => i.st === 'done'), left = done.filter(i => !i.saved).length;
-  paintSubs(); show('idle', !items.length && !subs.length); show('full', items.length + subs.length > 0); show('all', items.length > 1); $('pickTxt').textContent = items.length ? '파일 더 고르기' : 'MKV와 자막 고르기';
+  paintSubs(); show('idle', !items.length && !subs.length); show('full', items.length + subs.length > 0); show('all', items.length > 1); $('pickTxt').textContent = items.length ? '파일 더 고르기' : '영상과 자막 고르기';
   for (const it of items) { it.det.hidden = !it.info || it.st === 'bad' && !it.read; it.opts.inert = it.st === 'run' || it.st === 'wait'; it.bar.hidden = it.st !== 'run' && it.st !== 'wait'; it.act.hidden = it.st !== 'done'; it.save.textContent = it.saved ? '다시 저장' : '저장'; it.save.disabled = saving; }
   show('go', !run && ready > 0); show('keepBox', !run && ready > 0); $('go').textContent = ready > 1 ? `${ready}개 MP4로 바꾸기` : 'MP4로 바꾸기'; show('stop', run);
   show('saveAll', !run && done.length > 1); $('saveAll').disabled = saving; $('saveAll').textContent = left && left < done.length ? `남은 ${left}개 저장` : `${done.length}개 모두 저장`;
-  $('state').textContent = run ? now() : n('load') ? '파일을 읽고 있어요.' : !items.length ? 'MKV 영상도 골라 주세요.' : [done.length && `${done.length}개 변환 완료`, ready && `${ready}개 대기`, n('bad') && `${n('bad')}개 변환 불가`].filter(Boolean).join(', ');
+  $('state').textContent = run ? now() : n('load') ? '파일을 읽고 있어요.' : !items.length ? '영상도 골라 주세요.' : [done.length && `${done.length}개 변환 완료`, ready && `${ready}개 대기`, n('bad') && `${n('bad')}개 변환 불가`].filter(Boolean).join(', ');
   if (!run) move(done.length && !ready ? 1 : 0);
 }
 
