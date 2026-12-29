@@ -28,7 +28,7 @@ button:disabled{opacity:.5}button:focus-visible,.pick:focus-within,input:focus-v
 </style>
 <header class="band top"><div class="in">
 <!-- 업데이트할 때마다 아래 숫자를 1 올리고 날짜를 바꾼다 -->
-<p id="ver">v11 · 12월 29일 20:45</p>
+<p id="ver">v12 · 12월 29일 21:05</p>
 <h1>MKV를 MP4로</h1>
 <button class="dark" id="fresh" hidden></button>
 <p>화질은 그대로 두고 담는 형식만 바꿔요. MP4에 자막만 넣을 수도 있어요. 영상은 이 기기 밖으로 나가지 않아요.</p>
@@ -320,6 +320,8 @@ const Remux = (() => {
     const traks = atoms(moov).filter(a => a[0] === 'trak').map(a => a[1]), chap = new Set(traks.flatMap(b => { const c = kid(b, 'tref', 'chap'); return c ? Array.from({ length: c.length >> 2 }, (_, i) => dv(c).getUint32(i * 4)) : []; }));
     info.tracks = traks.map(mp4Track).filter(t => t && t.type && !chap.has(t.id));
     for (const t of info.tracks) { t.wait = t.wait * 1e9 / ts; const s = kid(t.st, 'stts'); if (t.type === 1 && s) { const S = dv(s), n = S.getUint32(4); let d = 0, most = 0; for (let i = 0; i < n; i++) { const c = S.getUint32(8 + i * 8); if (c > most) { most = c; d = S.getUint32(12 + i * 8); } } t.dd = d * 1e9 / t.ts; } }
+    // 이름표는 AAC인데 내용은 AC-3인 파일이 있다. 첫 조각을 직접 보고 바로잡는다
+    for (const t of info.tracks) if (t.type === 2 && !t.locked && t.codec !== 'A_AC3') { const l = listOf(t); if (l.n && l.size[0] > 7) { const b = new Uint8Array(await file.slice(l.off[0], l.off[0] + 8).arrayBuffer()); if (b[0] === 0x0B && b[1] === 0x77 && b[5] >> 3 <= 10) { t.codec = 'A_AC3'; t.priv = null; t.rate = [48000, 44100, 32000][b[4] >> 6] || 48000; const q = rd(b); q(48); const c = q(3); t.ch = [2, 1, 2, 3, 3, 4, 4, 5][c]; if (t.ch > 2) t.ch++; } } }
     info.tracks.sort((a, b) => (a.type === 1 && !V[a.codec]) - (b.type === 1 && !V[b.codec])); // 표지 그림은 뒤로
     return info;
   }
